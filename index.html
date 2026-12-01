@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistical Tolerance Stack-Up Lab · ISO 286, RSS &amp; Monte Carlo</title>
+  <meta name="description" content="Interactive 1D tolerance stack-up lab comparing Worst-Case, RSS, Bender 1.5x, 10,000-trial Monte Carlo, ISO 286-2 fits, ISO 2692 MMR fastener bonus, and Lagrange minimum-cost allocation." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M14 78 Q34 78 44 38 Q50 18 56 38 Q66 78 86 78%22 fill=%22none%22 stroke=%22%2358b691%22 stroke-width=%227%22 stroke-linecap=%22round%22/><line x1=%2228%22 y1=%2222%22 x2=%2228%22 y2=%2282%22 stroke=%22%2358b691%22 stroke-width=%224%22 stroke-dasharray=%226 5%22/><line x1=%2272%22 y1=%2222%22 x2=%2272%22 y2=%2282%22 stroke=%22%2358b691%22 stroke-width=%224%22 stroke-dasharray=%226 5%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#technical-design" class="pill-btn back-chip" title="Back to the portfolio">← Portfolio</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M2 19 Q7 19 10 9 Q12 3 14 9 Q17 19 22 19" />
+            <line x1="6.5" y1="4" x2="6.5" y2="20" stroke-dasharray="2.5 2" stroke-width="1.5" />
+            <line x1="17.5" y1="4" x2="17.5" y2="20" stroke-dasharray="2.5 2" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Statistical Tolerance Stack-Up Lab <span class="sub-tag">ISO 286 · RSS &amp; MONTE CARLO</span></h1>
+          <p class="source-ref">Worst-Case vs. RSS &amp; 10,000-Trial Monte Carlo · ISO 286 Fits · ISO 2692 Ⓜ Bonus · Cost Allocation</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <nav class="main-tabs" role="tablist" aria-label="Lab views">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-view="chain">1 · Chain &amp; Vector Loop</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="mc">2 · Monte Carlo (10,000×)</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="alloc">3 · Cost &amp; Allocation</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="iso">4 · ISO 286 &amp; Theory</button>
+        </nav>
+        <button class="pill-btn accent" id="btn-tour" type="button">▶ Guided Tour</button>
+      </div>
+    </header>
+
+    <section class="tour-banner hidden" id="tour-banner" aria-live="polite">
+      <div class="tour-copy">
+        <span class="tour-kicker" id="tour-kicker">TOUR STOP 1 / 4</span>
+        <strong class="tour-title" id="tour-title"></strong>
+        <p class="tour-text" id="tour-text"></p>
+      </div>
+      <div class="tour-actions">
+        <button class="pill-btn" id="tour-prev" type="button">← Prev</button>
+        <button class="pill-btn solid" id="tour-next" type="button">Next →</button>
+        <button class="pill-btn" id="tour-close" type="button" aria-label="Close guided tour">✕</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <!-- ==================== VIEW 1: CHAIN & VECTOR LOOP ==================== -->
+      <section class="view active" id="view-chain">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell" id="v-wc">
+                <span class="v-kicker">WORST-CASE GAP</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell" id="v-rss">
+                <span class="v-kicker">RSS / CPK VERDICT</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell" id="v-scrap">
+                <span class="v-kicker">EXPECTED SCRAP RATE</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="fig-chain-label">FIG. 1A · ASSEMBLY CROSS-SECTION &amp; VECTOR LOOP</span>
+                <div class="plate-head-controls">
+                  <label class="inline-check"><input type="checkbox" id="opt-bender" checked> Bender 1.5×</label>
+                  <button class="mini-btn" id="btn-export-svg-top" type="button">Export ISO 128 SVG</button>
+                </div>
+              </div>
+              <canvas class="plate-canvas canvas-chain" id="fig-chain"></canvas>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1B · PARETO VARIANCE CONTRIBUTION (% OF σ²)</span>
+                <span class="plate-fig-note" id="pareto-note">Pinpointing #1 tolerance driver</span>
+              </div>
+              <canvas class="plate-canvas canvas-pareto" id="fig-pareto"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Assembly Presets</div>
+                <div class="preset-grid" id="preset-grid">
+                  <button class="preset-btn active" type="button" data-preset="gearbox_circlip">Gearbox Circlip</button>
+                  <button class="preset-btn" type="button" data-preset="roloff_clevis">Roloff Ex. 2.3</button>
+                  <button class="preset-btn" type="button" data-preset="fastener_mmr">M6 Fastener Ⓜ</button>
+                  <button class="preset-btn" type="button" data-preset="custom_chain">Custom Chain</button>
+                </div>
+                <p class="preset-desc" id="preset-desc"></p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Target Specification &amp; Process</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Lower Spec Limit (LSL)</span><strong id="o-lsl"></strong></div>
+                  <input type="range" id="in-lsl" min="-0.200" max="0.800" step="0.005">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Upper Spec Limit (USL)</span><strong id="o-usl"></strong></div>
+                  <input type="range" id="in-usl" min="0.050" max="1.200" step="0.005">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Link Capability C<sub>p</sub></span><strong id="o-cp"></strong></div>
+                  <input type="range" id="in-cp" min="0.80" max="2.00" step="0.01">
+                </div>
+                <div class="dist-row">
+                  <span class="mini-label">Link Distribution</span>
+                  <div class="preset-grid" id="dist-grid">
+                    <button class="mini-btn active" type="button" data-dist="normal">Normal</button>
+                    <button class="mini-btn" type="button" data-dist="uniform">Uniform</button>
+                    <button class="mini-btn" type="button" data-dist="triangular">Triangular</button>
+                  </div>
+                </div>
+                <label class="inline-check drift-check">
+                  <input type="checkbox" id="in-drift">
+                  1.5σ Mean Drift (Six-Sigma long-term shift)
+                </label>
+              </div>
+
+              <div class="control-section">
+                <div class="section-head-row">
+                  <div class="section-label">Tolerance Chain Links (mm)</div>
+                  <button class="mini-btn" id="btn-add-link" type="button">+ Add Link</button>
+                </div>
+                <div class="table-scroll">
+                  <table class="link-table" id="link-table">
+                    <thead>
+                      <tr>
+                        <th>±</th>
+                        <th>Link</th>
+                        <th>Nom</th>
+                        <th>+es/ES</th>
+                        <th>ei/EI</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="link-tbody"></tbody>
+                  </table>
+                </div>
+
+                <div class="iso-apply-bar">
+                  <select id="iso-apply-target" class="compact-input" aria-label="Target link for ISO 286 code"></select>
+                  <input type="text" id="iso-apply-code" class="compact-input" placeholder="e.g. 40g8, 42H7" aria-label="ISO 286 code" />
+                  <button class="mini-btn" id="btn-iso-apply" type="button">Apply ISO</button>
+                </div>
+                <p class="slider-note" id="iso-apply-msg">Type nominal + ISO 286 zone (3–180 mm), e.g. <code>40g8</code>, <code>20f7</code>, <code>6.6H13</code>.</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Closing Gap Summary</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="chain-summary-tbl"></table>
+                </div>
+                <div class="action-row">
+                  <button class="pill-btn accent" id="btn-export-svg" type="button">Export ISO 128 SVG</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: MONTE CARLO (10,000x) ==================== -->
+      <section class="view" id="view-mc">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell" id="mc-v-yield">
+                <span class="v-kicker">EMPIRICAL YIELD (10,000×)</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell" id="mc-v-scrap">
+                <span class="v-kicker">EMPIRICAL SCRAP</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="mc-v-stat">
+                <span class="v-kicker" id="mc-v-stat-kicker">EMPIRICAL SPREAD</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="fig-mc-label">FIG. 2 · 10,000-TRIAL MONTE CARLO HISTOGRAM</span>
+                <div class="plate-head-controls">
+                  <div class="preset-grid hidden" id="mc-mmr-header-toggle">
+                    <button class="mini-btn" type="button" data-mmr="rfs">RFS (⌖ Ø0.20)</button>
+                    <button class="mini-btn active" type="button" data-mmr="mmr">ISO 2692 Ⓜ Bonus</button>
+                  </div>
+                  <button class="mini-btn" id="btn-reroll-top" type="button">Re-Roll Seed</button>
+                </div>
+              </div>
+              <canvas class="plate-canvas canvas-mc" id="fig-mc"></canvas>
+            </div>
+
+            <div class="plate-card hidden" id="mmr-compare-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2B · ISO 2692 Ⓜ FASTENER RESCUE COMPARISON</span>
+                <span class="plate-fig-note">Hole Ø6.60 H13 · Bolt Ø6.00 h13 · Physical clearance verified</span>
+              </div>
+              <div class="mmr-panel-body" id="mmr-compare-body"></div>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Simulation Setup</div>
+                <div class="preset-grid" id="mc-preset-grid">
+                  <button class="preset-btn active" type="button" data-preset="gearbox_circlip">Gearbox Circlip</button>
+                  <button class="preset-btn" type="button" data-preset="roloff_clevis">Roloff Ex. 2.3</button>
+                  <button class="preset-btn" type="button" data-preset="fastener_mmr">M6 Fastener Ⓜ</button>
+                  <button class="preset-btn" type="button" data-preset="custom_chain">Custom Chain</button>
+                </div>
+                <div class="seed-row">
+                  <span class="mini-label">Mulberry32 Seed: <code id="mc-seed-out">20261201</code></span>
+                  <div class="preset-grid">
+                    <button class="mini-btn" id="btn-reroll" type="button">Re-Roll</button>
+                    <button class="mini-btn" id="btn-reset-seed" type="button">Default</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-section hidden" id="mc-mmr-controls">
+                <div class="section-label">ISO 2692 Ⓜ Positional Modifier</div>
+                <div class="preset-grid" id="mc-mmr-toggle">
+                  <button class="preset-btn" type="button" data-mmr="rfs">RFS (No Bonus)</button>
+                  <button class="preset-btn active" type="button" data-mmr="mmr">ISO 2692 Ⓜ Bonus</button>
+                </div>
+                <div class="slider-item" style="margin-top:10px">
+                  <div class="slider-head"><span>Positional Tolerance ⌖ Ø</span><strong id="o-postol"></strong></div>
+                  <input type="range" id="in-postol" min="0.08" max="0.36" step="0.01">
+                </div>
+                <p class="slider-note">Under Ⓜ, allowable positional diameter expands dynamically per part: <code>t_allow = t_pos + (d_hole − 6.60)</code>, while checking physical clearance <code>d_hole − d_bolt − 2·r ≥ 0</code>.</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Process Controls (Synced)</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Link Capability C<sub>p</sub></span><strong id="o-mc-cp"></strong></div>
+                  <input type="range" id="in-mc-cp" min="0.80" max="2.00" step="0.01">
+                </div>
+                <div class="dist-row">
+                  <span class="mini-label">Link Distribution</span>
+                  <div class="preset-grid" id="mc-dist-grid">
+                    <button class="mini-btn active" type="button" data-dist="normal">Normal</button>
+                    <button class="mini-btn" type="button" data-dist="uniform">Uniform</button>
+                    <button class="mini-btn" type="button" data-dist="triangular">Triangular</button>
+                  </div>
+                </div>
+                <label class="inline-check drift-check">
+                  <input type="checkbox" id="in-mc-drift">
+                  1.5σ Mean Drift
+                </label>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Empirical vs. Analytical</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="mc-compare-tbl"></table>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Diagnostic Notes</div>
+                <div class="issue-stack" id="mc-notes"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: COST & ALLOCATION ==================== -->
+      <section class="view" id="view-alloc">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell pass" id="al-v-save">
+                <span class="v-kicker">LAGRANGE COST SAVED</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="al-v-target">
+                <span class="v-kicker">TARGET GAP TOLERANCE</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="al-v-method">
+                <span class="v-kicker">OPTIMALITY LAW</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3A · ALLOCATED TOLERANCE WIDTH t<sub>i</sub> BY STRATEGY</span>
+                <span class="plate-fig-note">Tightens cheap features, relaxes costly features</span>
+              </div>
+              <canvas class="plate-canvas canvas-alloc-tol" id="fig-alloc-tol"></canvas>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3B · TOTAL RELATIVE MACHINING COST · C(t) = Σ(a<sub>i</sub> + b<sub>i</sub> / t<sub>i</sub>²)</span>
+                <span class="plate-fig-note">Identical assembly tolerance achieved</span>
+              </div>
+              <canvas class="plate-canvas canvas-alloc-cost" id="fig-alloc-cost"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Inverse Allocation Constraint</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Target Gap Tolerance T<sub>target</sub></span><strong id="o-alloc-target"></strong></div>
+                  <input type="range" id="in-alloc-target" min="0.040" max="0.500" step="0.005">
+                </div>
+                <div class="dist-row">
+                  <span class="mini-label">Constraint Method</span>
+                  <div class="preset-grid" id="alloc-method-grid">
+                    <button class="mini-btn active" type="button" data-method="rss">RSS (t ∝ b<sup>1/4</sup>)</button>
+                    <button class="mini-btn" type="button" data-method="wc">Worst-Case (t ∝ b<sup>1/3</sup>)</button>
+                  </div>
+                </div>
+                <div class="slider-item" style="margin-top:8px">
+                  <div class="slider-head"><span>Process Capability C<sub>p</sub></span><strong id="o-alloc-cp"></strong></div>
+                  <input type="range" id="in-alloc-cp" min="0.80" max="2.00" step="0.01">
+                </div>
+                <div class="action-row">
+                  <button class="pill-btn solid" id="btn-apply-alloc" type="button">Apply Min-Cost Tolerances to Chain</button>
+                </div>
+                <p class="slider-note" id="alloc-apply-msg">Sets each link's symmetric tolerance width to its Lagrange minimum-cost optimum.</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Relative Machining Cost Weights (b<sub>i</sub>)</div>
+                <div id="alloc-weights"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Allocation Breakdown (mm)</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="alloc-table"></table>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: ISO 286 & THEORY ==================== -->
+      <section class="view" id="view-iso">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell" id="iso-v-class">
+                <span class="v-kicker">ISO 286-2 FIT CLASS</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="iso-v-smax">
+                <span class="v-kicker" id="iso-k-smax">MAX CLEARANCE S<sub>max</sub></span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="iso-v-smin">
+                <span class="v-kicker" id="iso-k-smin">MIN CLEARANCE S<sub>min</sub></span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="fig-iso-label">FIG. 4 · ISO 286-2 TOLERANCE ZONE DIAGRAM</span>
+                <span class="plate-fig-note" id="iso-band-note">Deviations in µm from zero line</span>
+              </div>
+              <canvas class="plate-canvas canvas-iso" id="fig-iso"></canvas>
+            </div>
+
+            <article class="panel-card theory-sheet">
+              <h2 class="plate-heading">Verified Roloff/Matek Ch. 2 Benchmarks</h2>
+              <p class="plate-prose">Click any textbook benchmark below to load it directly into the ISO 286-2 calculator and verify the tabulated deviations.</p>
+              <div class="table-scroll">
+                <table class="spec-table bench-table" id="iso-bench-table">
+                  <thead>
+                    <tr>
+                      <th>Benchmark</th>
+                      <th>Band (mm)</th>
+                      <th>Hole (µm)</th>
+                      <th>Shaft (µm)</th>
+                      <th>Fit Type</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th>40 H7/g8 (Ex. 2.1 · 40g8)</th>
+                      <td>(30, 50]</td>
+                      <td>+25 / 0</td>
+                      <td>−9 / −48</td>
+                      <td>Clearance</td>
+                      <td><button class="mini-btn" type="button" data-bench="40,H,7,g,8">Load</button></td>
+                    </tr>
+                    <tr>
+                      <th>140 H7/k6 (Ex. 2.2)</th>
+                      <td>(120, 180]</td>
+                      <td>+40 / 0</td>
+                      <td>+28 / +3</td>
+                      <td>Transition</td>
+                      <td><button class="mini-btn" type="button" data-bench="140,H,7,k,6">Load</button></td>
+                    </tr>
+                    <tr>
+                      <th>20 H7/f7 (Running Fit)</th>
+                      <td>(18, 30]</td>
+                      <td>+21 / 0</td>
+                      <td>−20 / −41</td>
+                      <td>Clearance</td>
+                      <td><button class="mini-btn" type="button" data-bench="20,H,7,f,7">Load</button></td>
+                    </tr>
+                    <tr>
+                      <th>16 H7/m6 (Ex. 2.3 · 16m6)</th>
+                      <td>(10, 18]</td>
+                      <td>+18 / 0</td>
+                      <td>+18 / +7</td>
+                      <td>Transition</td>
+                      <td><button class="mini-btn" type="button" data-bench="16,H,7,m,6">Load</button></td>
+                    </tr>
+                    <tr>
+                      <th>40 H7/p6 (Press Fit)</th>
+                      <td>(30, 50]</td>
+                      <td>+25 / 0</td>
+                      <td>+42 / +26</td>
+                      <td>Interference</td>
+                      <td><button class="mini-btn" type="button" data-bench="40,H,7,p,6">Load</button></td>
+                    </tr>
+                    <tr>
+                      <th>6.6 H13/h13 (M6 Hole)</th>
+                      <td>(6, 10]</td>
+                      <td>+220 / 0</td>
+                      <td>0 / −220</td>
+                      <td>Clearance</td>
+                      <td><button class="mini-btn" type="button" data-bench="6.6,H,13,h,13">Load</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 class="plate-subhead" style="margin-top:16px">Statistical Stack-Up Equations</h3>
+              <ul class="plate-list">
+                <li><strong>Worst-Case (Arithmetic):</strong> <code>μ_G = Σ s_i·μ_i</code>, <code>T_WC/2 = Σ h_i</code>. Guarantees 100% assembly interchangeability but rapidly inflates machining cost as chain length grows.</li>
+                <li><strong>Root-Sum-Square (RSS):</strong> <code>σ_G = √(Σ σ_i²)</code> where <code>σ_i = h_i / (3·C_p)</code> (Normal), <code>h_i / √3</code> (Uniform), or <code>h_i / √6</code> (Triangular). Variance contribution of link <code>i</code> is <code>100·σ_i² / Σσ_j²</code>.</li>
+                <li><strong>Bender 1.5× Modified RSS:</strong> <code>T_Bender = 1.5 · (6·σ_G)</code> — classical automotive allowance for real-world mean drift and non-normality.</li>
+                <li><strong>Process Capability &amp; Scrap:</strong> <code>C_p = (USL − LSL)/(6σ_G)</code>, <code>C_pk = min((USL − μ_G)/(3σ_G), (μ_G − LSL)/(3σ_G))</code>. Tail probabilities use Abramowitz &amp; Stegun 7.1.26 <code>erfc(x)</code> (error &lt; 1.5×10<sup>−7</sup>).</li>
+                <li><strong>ISO 2692 Ⓜ Bonus Tolerance:</strong> When a clearance hole departs from MMC (smallest hole), the extra size clearance adds 1:1 to allowable positional diameter: <code>t_allow = t_pos + (d_actual − d_MMC)</code>.</li>
+                <li><strong>Lagrange Minimum-Cost Allocation:</strong> Minimizing <code>C = Σ(a_i + b_i/t_i²)</code> yields closed-form optima <code>t_i ∝ b_i^(1/4)</code> under an RSS constraint and <code>t_i ∝ b_i^(1/3)</code> under Worst-Case.</li>
+              </ul>
+
+              <div class="sources-footer-box" style="margin-top:14px">
+                <strong>References:</strong> DIN EN ISO 286-1 / ISO 286-2 (Geometrical product specifications — ISO code system for tolerances on linear sizes, Tables 1–3); DIN EN ISO 2692 (Maximum Material Requirement Ⓜ); Roloff / Matek, <em>Maschinenelemente</em> (20th ed., Ch. 2, pp. 54–56, Examples 2.1–2.3); Abramowitz &amp; Stegun, <em>Handbook of Mathematical Functions</em> (§7.1.26).
+              </div>
+            </article>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">ISO 286-2 Fit Calculator</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Nominal Diameter D</span><strong id="o-iso-d"></strong></div>
+                  <input type="range" id="in-iso-d" min="4" max="180" step="1">
+                </div>
+                <div class="field" style="margin-bottom:10px">
+                  <label for="in-iso-d-num">Exact Nominal (3.1–180 mm)</label>
+                  <input type="number" id="in-iso-d-num" min="3.1" max="180" step="0.1" value="40" />
+                </div>
+
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="in-hole-zone">Hole Zone</label>
+                    <select id="in-hole-zone">
+                      <option value="E">E</option><option value="F">F</option><option value="G">G</option>
+                      <option value="H" selected>H</option><option value="JS">JS</option>
+                      <option value="K">K</option><option value="M">M</option><option value="N">N</option><option value="P">P</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="in-hole-grade">Hole IT Grade</label>
+                    <select id="in-hole-grade">
+                      <option value="5">IT5</option><option value="6">IT6</option><option value="7" selected>IT7</option>
+                      <option value="8">IT8</option><option value="9">IT9</option><option value="10">IT10</option>
+                      <option value="11">IT11</option><option value="12">IT12</option><option value="13">IT13</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="in-shaft-zone">Shaft Zone</label>
+                    <select id="in-shaft-zone">
+                      <option value="e">e</option><option value="f">f</option><option value="g" selected>g</option>
+                      <option value="h">h</option><option value="js">js</option>
+                      <option value="k">k</option><option value="m">m</option><option value="n">n</option><option value="p">p</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="in-shaft-grade">Shaft IT Grade</label>
+                    <select id="in-shaft-grade">
+                      <option value="5">IT5</option><option value="6" selected>IT6</option><option value="7">IT7</option>
+                      <option value="8">IT8</option><option value="9">IT9</option><option value="10">IT10</option>
+                      <option value="11">IT11</option><option value="12">IT12</option><option value="13">IT13</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Standard Preferred Fits</div>
+                <div class="preset-grid" id="iso-fit-presets">
+                  <button class="preset-btn active" type="button" data-fit="H,7,g,6">H7/g6 Sliding</button>
+                  <button class="preset-btn" type="button" data-fit="H,7,f,7">H7/f7 Running</button>
+                  <button class="preset-btn" type="button" data-fit="H,7,k,6">H7/k6 Locational</button>
+                  <button class="preset-btn" type="button" data-fit="H,7,m,6">H7/m6 Transition</button>
+                  <button class="preset-btn" type="button" data-fit="H,7,p,6">H7/p6 Press</button>
+                  <button class="preset-btn" type="button" data-fit="H,13,h,13">H13/h13 Bolt</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Calculated Fit Limits</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="iso-table"></table>
+                </div>
+                <div class="action-row">
+                  <button class="pill-btn accent" id="btn-push-fit" type="button">Send Fit Pair to Custom Chain</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> — tests the app's own formulas, not conformity with the standard</span>
+      <span>Statistical Tolerance Stack-Up Lab · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+/* App-specific layout and component styles for Statistical Tolerance Stack-Up Lab.
+   All colour and typography values reference tokens from /design/xallace-ui.css. */
+
+body {
+  overflow-x: clip;
+}
+
+.control-col {
+  position: sticky;
+  top: 14px;
+}
+
+/* ---------- Guided tour banner ---------- */
+.tour-banner {
+  max-width: var(--content-max);
+  width: calc(100% - 36px);
+  margin: 12px auto 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.tour-copy {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.tour-kicker {
+  display: inline-block;
+  font-family: var(--font-small);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-right: 8px;
+}
+
+.tour-title {
+  font-family: var(--font-sub);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.tour-text {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ---------- Canvases ---------- */
+.canvas-chain {
+  height: 410px;
+}
+
+.canvas-pareto {
+  height: 235px;
+}
+
+.canvas-mc {
+  height: 390px;
+}
+
+.canvas-alloc-tol {
+  height: 300px;
+}
+
+.canvas-alloc-cost {
+  height: 215px;
+}
+
+.canvas-iso {
+  height: 340px;
+}
+
+/* ---------- Control panel helpers ---------- */
+.preset-desc {
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.section-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.section-head-row .section-label {
+  margin-bottom: 0;
+}
+
+.dist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.mini-label {
+  font-family: var(--font-sub);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.drift-check {
+  margin-top: 6px;
+  color: var(--text-main);
+}
+
+.action-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* ---------- Editable link chain table ---------- */
+.link-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.link-table th {
+  font-family: var(--font-small);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 4px 4px 6px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.link-table td {
+  padding: 4px 3px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+
+.sign-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sign-btn.pos {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sign-btn.neg {
+  border-color: var(--border);
+  background: var(--info-bg);
+  color: var(--st-info);
+}
+
+.link-input {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-main);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 4px 5px;
+  width: 100%;
+  min-width: 58px;
+}
+
+.link-input.link-name {
+  font-family: var(--font-sub);
+  min-width: 96px;
+}
+
+.link-input:focus {
+  border-color: var(--accent-line);
+  outline: none;
+}
+
+.del-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.del-btn:hover:not(:disabled) {
+  color: var(--st-fail);
+  border-color: var(--st-fail);
+  background: var(--fail-bg);
+}
+
+.del-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.iso-apply-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.compact-input {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-main);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 7px;
+  min-width: 0;
+}
+
+.compact-input:focus {
+  border-color: var(--accent-line);
+  outline: none;
+}
+
+/* ---------- ISO 2692 MMR comparison panel ---------- */
+.mmr-panel-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mmr-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mmr-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-sub);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.mmr-bar-head strong {
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+
+.mmr-track {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+
+.mmr-fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+}
+
+.mmr-fill.rfs {
+  background: var(--st-warn);
+}
+
+.mmr-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mmr-stat-box {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 8px 10px;
+}
+
+.mmr-stat-box span {
+  display: block;
+  font-family: var(--font-small);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.mmr-stat-box strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.mmr-stat-box.ok strong {
+  color: var(--st-ok);
+}
+
+/* ---------- ISO Calculator & Theory ---------- */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.theory-sheet {
+  margin-bottom: 12px;
+}
+
+.bench-table th {
+  font-family: var(--font-sub);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.bench-table td {
+  white-space: nowrap;
+}
+
+/* ---------- Responsive breakpoints ---------- */
+@media (max-width: 1060px) {
+  .control-col {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .tour-banner {
+    width: calc(100% - 24px);
+    padding: 10px 12px;
+  }
+
+  .canvas-chain {
+    height: 410px;
+  }
+
+  .canvas-mc {
+    height: 310px;
+  }
+
+  .canvas-iso {
+    height: 280px;
+  }
+
+  .mmr-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .iso-apply-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
